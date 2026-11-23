@@ -1,8 +1,9 @@
 <script setup lang="ts">
+import { nextTick, ref, watch } from "vue";
 import MessageBubble from "./MessageBubble.vue";
 import type {Message} from "../types/message.ts";
 
-defineProps<{
+const props = defineProps<{
   messages: Message[];
   currentUserId: number | null;
 }>();
@@ -12,10 +13,25 @@ const emit = defineEmits<{
   delete: [id: number]
   'open-profile': [userId: number]
 }>();
+
+// Автопрокрутка вниз при новых сообщениях
+const listEl = ref<HTMLElement | null>(null);
+
+function scrollToBottom() {
+  if (listEl.value) listEl.value.scrollTop = listEl.value.scrollHeight;
+}
+
+watch(
+    () => [props.messages.length, props.messages[props.messages.length - 1]?.id],
+    async () => {
+      await nextTick();
+      scrollToBottom();
+    },
+);
 </script>
 
 <template>
-  <div class="messages">
+  <div ref="listEl" class="messages">
     <div
         v-if="messages.length === 0"
         class="empty"
@@ -33,6 +49,7 @@ const emit = defineEmits<{
         @update="(id, body) => emit('update', id, body)"
         @delete="(id) => emit('delete', id)"
         @open-profile="(id) => emit('open-profile', id)"
+        @image-loaded="scrollToBottom"
     />
   </div>
 </template>

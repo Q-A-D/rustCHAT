@@ -13,6 +13,7 @@ const emit = defineEmits<{
   update: [id: number, body: string]
   delete: [id: number]
   'open-profile': [userId:number]
+  'image-loaded': []
 }>();
 
 const imgSrc = ref("");
@@ -153,6 +154,7 @@ watch(
           class="message-image"
           alt="Вложение"
           @click="openImage"
+          @load="emit('image-loaded')"
       />
 
       <input
