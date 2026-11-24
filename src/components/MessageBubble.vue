@@ -35,18 +35,6 @@ watch(
     { immediate: true }
 );
 
-watch(
-    () => props.message.attachment,
-    async (attachment) => {
-      imgSrc.value = "";
-      imageOpened.value = false;
-
-      if (!attachment) return;
-
-      imgSrc.value = await readImageAsDataUrl(attachment);
-    },
-    {immediate: true}
-);
 
 watch(
     () => [props.isOwn, props.avatarPath] as const,
@@ -361,8 +349,9 @@ watch(
 }
 
 .image-viewer-image {
-  max-width: 90vw;
-  max-height: 90vh;
+  /* растягиваем под экран, даже если картинка маленькая */
+  width: 90vw;
+  height: 90vh;
   object-fit: contain;
   border-radius: 8px;
   cursor: default;
