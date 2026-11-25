@@ -32,7 +32,7 @@ async function pickImage() {
       filters: [
         {
           name: "Images",
-          extensions: ["png", "jpg", "jpeg", "webp"]
+          extensions: ["png", "jpg", "jpeg", "webp", "gif"]
         }
       ]
     });
@@ -40,11 +40,14 @@ async function pickImage() {
     if (!file || Array.isArray(file)) {
       return;
     }
-    const name = file.split(/[\\/]/).pop();
+    const fileName = file.split(/[\\/]/).pop();
 
-    if (!name) {
+    if (!fileName) {
       throw new Error("Не удалось получить имя файла");
     }
+
+    // Уникальное имя, чтобы картинки с одинаковым названием не затирали друг друга
+    const name = `${Date.now()}_${fileName}`;
 
     await mkdir("attachments", {
       baseDir: BaseDirectory.AppData,
