@@ -10,7 +10,7 @@ const emit = defineEmits<{
 const draft = ref("");
 const showEmoji = ref(false);
 
-const emojis = ["◕‿◕", "(◕^^◕)", "{｡^◕‿◕^｡}", "◠ᴥ◠", "^︵^", "^_^", "~.~", "♥"];
+const emojis = ["😀", "😂", "😍", "👍", "🔥", "😢", "🎉", "❤️", "◕‿◕", "(◕^^◕)", "{｡^◕‿◕^｡}", "◠ᴥ◠", "^︵^", "^_^", "~.~", "♥"];
 
 function submitMessage() {
   const body = draft.value.trim();
@@ -136,6 +136,9 @@ async function pickImage() {
 }
 
 .composer{
+  /* поверх .overlay, чтобы при открытой панели эмодзи работали поле и кнопки */
+  position: relative;
+  z-index: 10;
   display: flex;
   gap: 10px;
   padding: 16px 20px;
