@@ -12,13 +12,17 @@ import ProfileModal from "./components/ProfileModal.vue";
 
 import type {Message} from "./types/message.ts";
 import type {User} from "./types/user.ts";
+import type {Chat} from "./types/chat.ts";
 
 
 const showProfile = ref(false);
 const profileUser = ref<User | null>(null);
 const profileReadOnly = ref(false);
 
-const CHAT_ID = 1;
+// Текущий открытый чат
+const currentChatId = ref(1);
+const chats = ref<Chat[]>([]);
+const newChatTitle = ref("");
 
 const savedTheme = (localStorage.getItem("theme") as "dark" | "light" | null) ?? "dark";
 const theme = ref<"dark" | "light">(savedTheme);
@@ -136,7 +140,7 @@ async function loadMessages(){
   if (!db) return;
   const rows = await db.select<Omit<Message, "author_name">[]>(
       "SELECT id, chat_id, author_id, type, body, attachment, created_at FROM messages WHERE chat_id = $1 ORDER BY id ASC",
-      [CHAT_ID],
+      [currentChatId.value],
   );
 
   messages.value = rows.map(m => {
@@ -147,6 +151,32 @@ async function loadMessages(){
       author_avatar: u?.avatar_path ?? null,
     };
   });
+}
+
+async function loadChats(){
+  if (!db) return;
+  chats.value = await db.select<Chat[]>("SELECT id, title FROM chats ORDER BY id ASC");
+}
+
+// Создание нового чата
+async function createChat(){
+  if (!db) return;
+  const title = newChatTitle.value.trim();
+  if (!title) return;
+  const res = await db.execute("INSERT INTO chats (title) VALUES ($1)", [title]);
+  newChatTitle.value = "";
+  await loadChats();
+  if (res.lastInsertId) await selectChat(Number(res.lastInsertId));
+}
+
+// Переключение между чатами
+async function selectChat(id: number){
+  currentChatId.value = id;
+  await loadMessages();
+}
+
+function currentChatTitle(){
+  return chats.value.find(c => c.id === currentChatId.value)?.title ?? "";
 }
 
 function selectUser(user: User){
@@ -180,7 +210,7 @@ async function sendMessage(payload: {body: string | null, attachment: string | n
 
   await db.execute(
       "INSERT INTO messages (chat_id, author_id, type, body, attachment) VALUES ($1, $2, $3, $4, $5)",
-      [CHAT_ID, currentUser.value.id, type, payload.body, payload.attachment],
+      [currentChatId.value, currentUser.value.id, type, payload.body, payload.attachment],
   )
 
 
@@ -227,6 +257,8 @@ onMounted(async () => {
     }
 
     // 5. Загрузка пользователей
+    await loadChats();
+
     console.log("[5] loadUsers...");
     await loadUsers();
     console.log("[5] users count =", users.value.length);
@@ -266,10 +298,27 @@ onMounted(async () => {
         @set-theme="setTheme"
         @open-profile="openOwnProfile"
     />
+    <div class="body">
+    <aside class="chats">
+      <button
+          v-for="chat in chats"
+          :key="chat.id"
+          type="button"
+          class="chat-btn"
+          :class="{ active: chat.id === currentChatId }"
+          @click="selectChat(chat.id)"
+      >
+        {{ chat.title }}
+      </button>
+      <form class="new-chat" @submit.prevent="createChat">
+        <input v-model="newChatTitle" placeholder="Название чата" />
+        <button type="submit">Создать чат</button>
+      </form>
+    </aside>
     <section class="chat">
       <div class="chat-info">
-          <h2>Первый чат</h2>
-          <p>strannost</p>
+          <h2>{{ currentChatTitle() }}</h2>
+          <p>Сообщений: {{ messages.length }}</p>
       </div>
 
       <MessageList
@@ -282,6 +331,7 @@ onMounted(async () => {
 
       <MessageComposer @send="sendMessage"/>
     </section>
+    </div>
     <ProfileModal
         v-if="showProfile && profileUser"
         :user="profileUser"
@@ -383,8 +433,69 @@ onMounted(async () => {
   overflow: hidden;
 }
 
+.body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+
+.chats {
+  width: 200px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px;
+  border-right: 1px solid var(--border);
+  background: var(--bg-surface);
+  overflow-y: auto;
+}
+
+.chat-btn {
+  padding: 8px 10px;
+  border: 1px solid var(--border-soft);
+  border-radius: 6px;
+  background: var(--bg-elevated);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.chat-btn.active {
+  background: var(--accent);
+  color: white;
+}
+
+.new-chat {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.new-chat input {
+  padding: 8px;
+  border: 1px solid var(--composer-input-border);
+  border-radius: 6px;
+  background: var(--composer-input-bg);
+  color: var(--text);
+  font: inherit;
+}
+
+.new-chat button {
+  padding: 8px;
+  border: none;
+  border-radius: 6px;
+  background: var(--accent);
+  color: white;
+  font: inherit;
+  cursor: pointer;
+}
+
 .chat {
   flex: 1;
+  min-width: 0;
   min-height: 0;
   display: flex;
   flex-direction: column;
