@@ -128,6 +128,15 @@ watch(
       >
         X
       </button>
+      <button
+          v-if="isOwn && !message.attachment && !editing"
+          class="edit-btn"
+          type="button"
+          title="Редактировать сообщение"
+          @click="startEdit"
+      >
+        ✎
+      </button>
 
       <div
         v-if="!isOwn"
@@ -310,6 +319,27 @@ watch(
   cursor: pointer;
   opacity: 0;
   transition: opacity 0.15s, background 0.15s;
+}
+
+.edit-btn {
+  position: absolute;
+  top: 4px;
+  right: 28px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--delete-color);
+  font-size: 14px;
+  cursor: pointer;
+  opacity: 0;
+}
+
+.message:hover .edit-btn {
+  opacity: 1;
+}
+
+.message.own {
+  padding-right: 50px;
 }
 
 .delete-btn:hover {
