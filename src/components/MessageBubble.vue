@@ -73,10 +73,16 @@ function cancelEdit(){
   editing.value = false;
 }
 
+// Удаление с подтверждением: первое нажатие спрашивает, второе удаляет
+const confirmDelete = ref(false);
+
 function removeMessage(){
-  if (confirm("Удалить сообщение?")){
-    emit("delete", props.message.id);
+  if (!confirmDelete.value){
+    confirmDelete.value = true;
+    setTimeout(() => (confirmDelete.value = false), 3000);
+    return;
   }
+  emit("delete", props.message.id);
 }
 
 watch(
@@ -122,11 +128,12 @@ watch(
       <button
           v-if="isOwn"
           class="delete-btn"
+          :class="{ confirm: confirmDelete }"
           type="button"
           title="Удалить сообщение"
           @click="removeMessage"
       >
-        X
+        {{ confirmDelete ? "Удалить?" : "X" }}
       </button>
       <button
           v-if="isOwn && !message.attachment && !editing"
@@ -340,6 +347,17 @@ watch(
 
 .message.own {
   padding-right: 50px;
+}
+
+.delete-btn.confirm {
+  width: auto;
+  padding: 0 6px;
+  border-radius: 4px;
+  background: #c0392b;
+  color: white;
+  font-size: 12px;
+  opacity: 1;
+  z-index: 1;
 }
 
 .delete-btn:hover {
