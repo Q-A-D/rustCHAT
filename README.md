@@ -1,7 +1,60 @@
-# Tauri + Vue + TypeScript
+# Чатикс — локальный мессенджер (Tauri 2 + Vue 3 + TypeScript + Vite)
 
-This template should help get you started developing with Vue 3 and TypeScript in Vite. The template uses Vue 3 `<script setup>` SFCs, check out the [script setup docs](https://v3.vuejs.org/api/sfc-script-setup.html#sfc-script-setup) to learn more.
+## Запуск
 
-## Recommended IDE Setup
+Нужны Node.js 18+ и Rust (stable) с инструментами сборки для Windows (MSVC, WebView2).
 
-- [VS Code](https://code.visualstudio.com/) + [Vue - Official](https://marketplace.visualstudio.com/items?itemName=Vue.volar) + [Tauri](https://marketplace.visualstudio.com/items?itemName=tauri-apps.tauri-vscode) + [rust-analyzer](https://marketplace.visualstudio.com/items?itemName=rust-lang.rust-analyzer)
+```bash
+npm install
+npm run tauri dev
+```
+
+Готовый exe без установщика: `npm run tauri build -- --no-bundle` создаёт
+`src-tauri/target/release/gribochki.exe`.
+
+База данных SQLite лежит локально: `%APPDATA%\com.comp7.gribochki\messenger.db`.
+Картинки копируются в папку `attachments` рядом с ней. Сервер не нужен.
+
+## Выполненные задания
+
+1. Автопрокрутка чата вниз при новом сообщении, при загрузке картинки и при смене чата (`MessageList.vue`).
+2. Шапка и поле ввода закреплены, прокручивается только список сообщений.
+3. Панель эмодзи (кнопка ❦), выбранный смайлик добавляется в поле ввода.
+4. Отправка картинок (кнопка 📎) и их показ в чате.
+5. Нажатие на картинку открывает её на весь экран, закрывается кнопкой × или нажатием на фон.
+6. Таблица `users` в локальной SQLite (а также `chats` и `messages`).
+7. Переключение пользователя кнопками в шапке, свои сообщения справа, чужие слева.
+8. Создание чатов (панель слева, поле «Название чата») и переключение между ними.
+9. Редактирование своих сообщений: кнопка ✎ или двойной клик, Enter сохраняет, Esc отменяет.
+10. Удаление своих сообщений: кнопка X, затем «Удалить?» для подтверждения.
+11. `node_modules/` есть в `.gitignore`.
+
+## Скриншоты
+
+Переписка в чате, шапка и поле ввода закреплены:
+
+![Чат](screenshots/01-chat.png)
+
+Панель эмодзи:
+
+![Эмодзи](screenshots/02-emoji.png)
+
+Картинка, открытая на весь экран:
+
+![Просмотр картинки](screenshots/03-image-viewer.png)
+
+Тот же чат от лица другого пользователя (Кирилл):
+
+![Другой пользователь](screenshots/04-other-user.png)
+
+Редактирование сообщения:
+
+![Редактирование](screenshots/05-edit.png)
+
+Удаление с подтверждением:
+
+![Удаление](screenshots/06-delete.png)
+
+Второй чат и создание нового:
+
+![Чаты](screenshots/07-chats.png)
